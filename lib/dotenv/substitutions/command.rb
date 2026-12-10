@@ -30,8 +30,9 @@ module Dotenv
               # Command is escaped, don't replace it.
               $LAST_MATCH_INFO[0][1..]
             else
-              # Execute the command and return the value
-              `#{Variable.call(command, env)}`.chomp
+              # Substitute variables. Escape backslashes and double quotes so
+              # quoted values survive the shell's evaluation.
+              `#{Variable.call(command, env, escape_for_double_quotes: true)}`.chomp
             end
           end
         end

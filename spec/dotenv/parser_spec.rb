@@ -281,6 +281,22 @@ one more line")
       expect(env("FOO=$(echo bar)\nBAR=$(echo $FOO)")).to eql("FOO" => "bar", "BAR" => "bar")
     end
 
+    it "preserves quotes from variables in command substitutions" do
+      expect(env("x='\"a\"'\ny=\"$(echo \"$x\")\""))
+        .to eql("x" => '"a"', "y" => '"a"')
+    end
+
+    it "preserves JSON quotes from variables in command substitutions" do
+      expect(env(%q{x='{"a":"b"}'
+y="$(echo "$x")"}))
+        .to eql("x" => '{"a":"b"}', "y" => '{"a":"b"}')
+    end
+
+    it "preserves backslashes before quotes in command substitutions" do
+      expect(env("x='a\\\"b'\ny=\"$(echo \"$x\")\""))
+        .to eql("x" => 'a\\"b', "y" => 'a\\"b')
+    end
+
     it "supports carriage return" do
       expect(env("FOO=bar\rbaz=fbb")).to eql("FOO" => "bar", "baz" => "fbb")
     end
